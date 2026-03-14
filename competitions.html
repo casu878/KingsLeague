@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kings World Cup Nations 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#FFD700;--kings-dark:#0A0A0F;--kings-surface:#12121A;--kings-card:#1A1A26;--kings-border:rgba(255,215,0,0.15);--text-primary:#F0F0FF;--text-secondary:#9898B0;--text-muted:#5A5A70;--accent-blue:#4FC3F7;--accent-green:#69F0AE;--accent-red:#E63946;--accent-purple:#CE93D8;--accent-orange:#FF9800;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;background:var(--kings-dark);color:var(--text-primary);}
+.topbar{background:var(--kings-surface);border-bottom:1px solid var(--kings-border);padding:.6rem 1.2rem;display:flex;align-items:center;gap:1rem;}
+.topbar-title{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:2px;color:var(--gold);}
+.back-btn{background:none;border:none;color:var(--text-secondary);cursor:pointer;font-size:1.2rem;padding:4px 8px;border-radius:6px;}
+.back-btn:hover{color:var(--text-primary);background:rgba(255,255,255,.05);}
+.comp-tabs{display:flex;gap:0;border-bottom:1px solid var(--kings-border);background:var(--kings-surface);padding:0 1.2rem;overflow-x:auto;}
+.comp-tab{padding:.7rem 1.2rem;cursor:pointer;font-size:.8rem;color:var(--text-secondary);border-bottom:2px solid transparent;transition:all .2s;font-family:'Rajdhani',sans-serif;font-weight:600;letter-spacing:1px;white-space:nowrap;}
+.comp-tab:hover{color:var(--text-primary);}
+.comp-tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+.pane{display:none;padding:1.2rem 1.5rem;max-width:1100px;margin:0 auto;}
+.pane.active{display:block;}
+
+/* Banner */
+.comp-banner{border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;position:relative;overflow:hidden;}
+.nations-banner{background:linear-gradient(135deg,rgba(79,195,247,.08),rgba(30,30,60,.5));border:1px solid rgba(79,195,247,.2);}
+.split-banner{background:linear-gradient(135deg,rgba(105,240,174,.06),rgba(20,40,20,.5));border:1px solid rgba(105,240,174,.15);}
+.wcc-banner{background:linear-gradient(135deg,rgba(255,215,0,.08),rgba(50,30,0,.5));border:1px solid rgba(255,215,0,.2);}
+.comp-banner-title{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:3px;}
+.comp-banner-period{font-size:.8rem;color:var(--text-muted);font-family:'Rajdhani',sans-serif;letter-spacing:2px;margin-top:.3rem;}
+.comp-banner-desc{font-size:.85rem;color:var(--text-secondary);margin-top:.6rem;line-height:1.6;}
+
+/* Grid */
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:2px;color:var(--text-muted);margin:.8rem 0 .6rem;border-bottom:1px solid var(--kings-border);padding-bottom:.4rem;}
+.group-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.8rem;margin-bottom:1.5rem;}
+.group-card{background:var(--kings-card);border:1px solid var(--kings-border);border-radius:10px;padding:.9rem;}
+.group-card-title{font-family:'Bebas Neue',sans-serif;font-size:.85rem;letter-spacing:2px;color:var(--text-muted);margin-bottom:.6rem;}
+.group-team{display:flex;align-items:center;gap:.5rem;padding:.3rem 0;border-bottom:1px solid rgba(255,255,255,.03);font-size:.82rem;font-family:'Rajdhani',sans-serif;font-weight:600;}
+.group-team:last-child{border-bottom:none;}
+.qual-indicator{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* Nations roster */
+.squad-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem;margin-bottom:1.5rem;}
+.squad-card{background:var(--kings-card);border:1px solid var(--kings-border);border-radius:12px;padding:1rem;}
+.squad-header{display:flex;align-items:center;gap:.6rem;margin-bottom:.8rem;padding-bottom:.6rem;border-bottom:1px solid var(--kings-border);}
+.squad-flag{font-size:1.5rem;}
+.squad-name{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:1px;}
+.squad-ovr{font-family:'Bebas Neue',sans-serif;font-size:.9rem;color:var(--gold);margin-left:auto;}
+.player-mini{display:flex;align-items:center;gap:.4rem;padding:.25rem 0;font-size:.78rem;border-bottom:1px solid rgba(255,255,255,.02);}
+.player-mini:last-child{border-bottom:none;}
+.pos-badge{font-size:.6rem;padding:1px 5px;border-radius:3px;font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:1px;}
+.pos-por{background:rgba(255,215,0,.15);color:var(--gold);}
+.pos-dif{background:rgba(79,195,247,.15);color:var(--accent-blue);}
+.pos-cc{background:rgba(206,147,216,.15);color:var(--accent-purple);}
+.pos-att{background:rgba(255,107,107,.15);color:#FF6B6B;}
+
+/* WCC bracket */
+.wcc-bracket-wrap{overflow-x:auto;}
+.round-col{min-width:200px;padding:0 .6rem;}
+.round-title{font-family:'Bebas Neue',sans-serif;font-size:.8rem;letter-spacing:2px;color:var(--text-muted);margin-bottom:.8rem;text-align:center;padding:.3rem;background:rgba(255,255,255,.02);border-radius:6px;}
+.wcc-match{background:var(--kings-card);border:1px solid var(--kings-border);border-radius:8px;margin-bottom:.5rem;overflow:hidden;}
+.wcc-team{padding:.45rem .7rem;font-family:'Rajdhani',sans-serif;font-weight:600;font-size:.78rem;display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.03);}
+.wcc-team:last-child{border-bottom:none;}
+.wcc-team.winner{background:rgba(255,215,0,.04);color:var(--gold);}
+.wcc-team.tbd{color:var(--text-muted);font-size:.72rem;font-style:italic;}
+.wcc-score{font-family:'Bebas Neue',sans-serif;font-size:.9rem;color:var(--gold);}
+
+/* Sim btn */
+.sim-all-btn{padding:.6rem 1.4rem;border-radius:10px;border:1px solid var(--gold);background:rgba(255,215,0,.08);color:var(--gold);cursor:pointer;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.9rem;letter-spacing:1px;transition:all .2s;}
+.sim-all-btn:hover{background:rgba(255,215,0,.15);}
+.info-box{background:rgba(255,215,0,.04);border:1px solid rgba(255,215,0,.1);border-radius:10px;padding:1rem;margin-bottom:1.2rem;font-size:.82rem;color:var(--text-secondary);line-height:1.7;}
+.info-box strong{color:var(--gold);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="back-btn" onclick="history.back()">⬅</button>
+  <div class="topbar-title">🌍 COMPETIZIONI 2025/2026</div>
+</div>
+
+<div class="comp-tabs">
+  <div class="comp-tab active" onclick="switchPane('nations',this)">🌍 Nations 2026</div>
+  <div class="comp-tab" onclick="switchPane('split',this)">⚽ Split 2026</div>
+  <div class="comp-tab" onclick="switchPane('wcc',this)">🏆 World Cup Clubs</div>
+</div>
+
+<!-- NATIONS -->
+<div id="pane-nations" class="pane active">
+  <div class="comp-banner nations-banner">
+    <div class="comp-banner-title" style="color:var(--accent-blue);">KINGS WORLD CUP NATIONS 2026</div>
+    <div class="comp-banner-period">GENNAIO 2026 — SELEZIONI NAZIONALI KINGS</div>
+    <div class="comp-banner-desc">20 nazioni partecipanti · 5 gironi da 4 squadre · 14 giocatori per nazione (2 POR, 4 DIF, 4 CC, 4 ATT) · Convocazioni basate sull'overall</div>
+  </div>
+
+  <div class="info-box">
+    <strong>Formato:</strong> Fase a gironi (5 gironi da 4) → Le <strong>5 prime</strong> passano direttamente al Turno 2 · Le <strong>seconde + le migliori 3e + 2 migliori quarte</strong> si sfidano nei play-in (passano 6) → Turno 2 con 11 squadre → si qualificano in 8 → Quarti → Semifinali → <strong>Finale</strong>
+  </div>
+
+  <div class="section-title">GIRONI — 20 NAZIONI</div>
+  <div class="group-grid" id="nations-groups"></div>
+
+  <div class="section-title">ROSE NAZIONALI (esempio Top 6)</div>
+  <div class="squad-grid" id="nations-squads"></div>
+
+  <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
+    <button class="sim-all-btn" onclick="simNations()">⚡ Simula Nations 2026</button>
+  </div>
+  <div id="nations-result" style="margin-top:1.2rem;"></div>
+</div>
+
+<!-- SPLIT -->
+<div id="pane-split" class="pane">
+  <div class="comp-banner split-banner">
+    <div class="comp-banner-title" style="color:var(--accent-green);">SPLIT 2026 — CAMPIONATI NAZIONALI</div>
+    <div class="comp-banner-period">FEBBRAIO — APRILE 2026 · 7 LEGHE</div>
+    <div class="comp-banner-desc">Il campionato vero dei club Kings. Regular season da 12 squadre + playoff. Serve a qualificare per la Kings World Cup Clubs 2026.</div>
+  </div>
+
+  <div class="info-box">
+    <strong>Struttura playoff:</strong> Le prime <strong>2</strong> squadre → Semifinali dirette · <strong>3ª e 4ª</strong> → Quarti · <strong>5ª-8ª</strong> → Last Chance
+  </div>
+
+  <div id="split-leagues"></div>
+</div>
+
+<!-- WCC -->
+<div id="pane-wcc" class="pane">
+  <div class="comp-banner wcc-banner">
+    <div class="comp-banner-title" style="color:var(--gold);">KINGS WORLD CUP CLUBS 2026</div>
+    <div class="comp-banner-period">GIUGNO — LUGLIO 2026 · 32 CLUB</div>
+    <div class="comp-banner-desc">La competizione mondiale tra i migliori club Kings. Double elimination nel girone → Ottavi di finale → Quarti → Semifinali → Finale.</div>
+  </div>
+
+  <div class="info-box">
+    <strong>Formato:</strong> <strong>Round 1</strong> (16 partite) → Vincitori nel bracket dei vincitori, perdenti in quello dei perdenti → Chi vince nei vincitori va agli Ottavi diretti, chi perde va alle Last Chance contro chi ha vinto tra i perdenti → <strong>Ottavi → Quarti → Semifinali → Finale</strong>
+  </div>
+
+  <div class="section-title">PARTECIPANTI (32 CLUB)</div>
+  <div id="wcc-teams-grid" style="margin-bottom:1.5rem;"></div>
+
+  <div class="section-title">BRACKET</div>
+  <div class="wcc-bracket-wrap">
+    <div style="display:flex;gap:0;" id="wcc-bracket"></div>
+  </div>
+  <div style="margin-top:1rem;display:flex;gap:.6rem;">
+    <button class="sim-all-btn" onclick="simWCC()">⚡ Simula World Cup Clubs</button>
+  </div>
+  <div id="wcc-result" style="margin-top:1.2rem;"></div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const NATIONS_20 = [
+  {flag:'🇮🇹',name:'Italia',group:'A'},{flag:'🇪🇸',name:'Spagna',group:'A'},{flag:'🇩🇪',name:'Germania',group:'A'},{flag:'🇫🇷',name:'Francia',group:'A'},
+  {flag:'🇧🇷',name:'Brasile',group:'B'},{flag:'🇦🇷',name:'Argentina',group:'B'},{flag:'🇲🇽',name:'Messico',group:'B'},{flag:'🇵🇹',name:'Portogallo',group:'B'},
+  {flag:'🇺🇸',name:'USA',group:'C'},{flag:'🏴',name:'Inghilterra',group:'C'},{flag:'🇯🇵',name:'Giappone',group:'C'},{flag:'🇰🇷',name:'Corea del Sud',group:'C'},
+  {flag:'🇨🇱',name:'Cile',group:'D'},{flag:'🇮🇪',name:'Irlanda',group:'D'},{flag:'🇸🇦',name:'Arabia Saudita',group:'D'},{flag:'🇮🇳',name:'India',group:'D'},
+  {flag:'🇳🇱',name:'Olanda',group:'E'},{flag:'🇧🇪',name:'Belgio',group:'E'},{flag:'🇸🇪',name:'Svezia',group:'E'},{flag:'🇲🇦',name:'Marocco',group:'E'},
+];
+
+const SPLIT_LEAGUES = [
+  {flag:'🇮🇹',name:'Kings League Italia',teams:['Alpak Fc','BIGBRO','Boomers','Circus Fc','D-Power','Fc Caesar','Fc Zeta','Gear 7 FC','Stallions','TRM FC','Underdogs FC','Zebras FC']},
+  {flag:'🇪🇸',name:'Kings League España',teams:['1K FC','El Barrio','Jijantes FC','La Capital CF','Los Troncos FC','PIO FC','Porcinos FC','Rayo de Barcelona','Saiyans FC','Skull FC','Ultimate Móstoles','xBuyer Team']},
+  {flag:'🇩🇪',name:'Kings League Deutschland',teams:['Ruhr Rebels','Schwarzwald Wolves','Berlin Defiance','Blitzschlag FC','Teuton Titans','Rhein Guardians','Black Eagle Crew','Northern Sturm','Bavarian Blaze','Prussian Pulse','Frankfurt Firebirds','Saxon Shadows']},
+  {flag:'🇫🇷',name:'Kings League France',teams:['Paris Prowlers','Marseille Mirage','Bleu Brigade','Les Renegats','Lyon Lucent','Bastille Breakers','Rouge Riot Club','Côte Crew','Lumière Legion','Bordeaux Beasts','Seine Storm FC','Brittany Breakers']},
+  {flag:'🇲🇽',name:'Kings League México',teams:['Azteca Armada','Maya Mavericks','Jaguar Jumpers','Tenochtitlan Titans','Desert Serpents','Mexico Maestros','Guadalajara Guns','Lucha Locos','Norte Nomads','Aztec Ascend','Red Rebeldes','Cactus Crush']},
+  {flag:'🇧🇷',name:'Kings League Brasil',teams:['Rio Riptide','Samba Spirit','Amazon Aces','Paulista Pulse','Favela Flash','Brasil Blaze','Tropical Titans','Bahia Breakers','Rio Rivals','Maracana Magic','Capoeira Crew','Samba Syndicate']},
+  {flag:'🇦🇷',name:'Kings League Argentina',teams:['Gaucho Guardians','Tango Templars','Plata Phantoms','Pampas Pulse','Buenos Breakers','Rosario Rovers','Albiceleste Alliance','Cordoba Crusaders','Patagonia Pulse','River Rebels','La Plata Legends','Buenos Blaze']},
+];
+
+const WCC_TEAMS = [
+  // ITA (4)
+  {name:'Fc Zeta',league:'ITA',flag:'🇮🇹',slot:'Regular'},{name:'Stallions',league:'ITA',flag:'🇮🇹',slot:'Regular'},
+  {name:'D-Power',league:'ITA',flag:'🇮🇹',slot:'Regular'},{name:'Circus Fc',league:'ITA',flag:'🇮🇹',slot:'Regular'},
+  // ESP (4)
+  {name:'Porcinos FC',league:'ESP',flag:'🇪🇸',slot:'Regular'},{name:'Skull FC',league:'ESP',flag:'🇪🇸',slot:'Regular'},
+  {name:'La Capital CF',league:'ESP',flag:'🇪🇸',slot:'Regular'},{name:'1K FC',league:'ESP',flag:'🇪🇸',slot:'Regular'},
+  // GER (4)
+  {name:'Bavarian Blaze',league:'GER',flag:'🇩🇪',slot:'Regular'},{name:'Berlin Defiance',league:'GER',flag:'🇩🇪',slot:'Regular'},
+  {name:'Ruhr Rebels',league:'GER',flag:'🇩🇪',slot:'Regular'},{name:'Teuton Titans',league:'GER',flag:'🇩🇪',slot:'Regular'},
+  // FRA (4)
+  {name:'Paris Prowlers',league:'FRA',flag:'🇫🇷',slot:'Regular'},{name:'Lyon Lucent',league:'FRA',flag:'🇫🇷',slot:'Regular'},
+  {name:'Lumière Legion',league:'FRA',flag:'🇫🇷',slot:'Regular'},{name:'Rouge Riot Club',league:'FRA',flag:'🇫🇷',slot:'Regular'},
+  // MEX (4)
+  {name:'Azteca Armada',league:'MEX',flag:'🇲🇽',slot:'Regular'},{name:'Jaguar Jumpers',league:'MEX',flag:'🇲🇽',slot:'Regular'},
+  {name:'Tenochtitlan Titans',league:'MEX',flag:'🇲🇽',slot:'Regular'},{name:'Mexico Maestros',league:'MEX',flag:'🇲🇽',slot:'Regular'},
+  // BRA (4)
+  {name:'Rio Riptide',league:'BRA',flag:'🇧🇷',slot:'Regular'},{name:'Samba Spirit',league:'BRA',flag:'🇧🇷',slot:'Regular'},
+  {name:'Amazon Aces',league:'BRA',flag:'🇧🇷',slot:'Regular'},{name:'Paulista Pulse',league:'BRA',flag:'🇧🇷',slot:'Regular'},
+  // ARG (4)
+  {name:'Gaucho Guardians',league:'ARG',flag:'🇦🇷',slot:'Regular'},{name:'Tango Templars',league:'ARG',flag:'🇦🇷',slot:'Regular'},
+  {name:'Plata Phantoms',league:'ARG',flag:'🇦🇷',slot:'Regular'},{name:'Buenos Breakers',league:'ARG',flag:'🇦🇷',slot:'Regular'},
+  // Wild (3 nazioni senza campionato)
+  {name:'Lisbon Lancers',league:'PRT',flag:'🇵🇹',slot:'Wild'},{name:'London Legion',league:'ENG',flag:'🏴',slot:'Wild'},
+  {name:'Liberty Legion',league:'USA',flag:'🇺🇸',slot:'Wild'},
+  // KCE Champion
+  {name:'Campione KCE',league:'EUR',flag:'👑',slot:'KCE Champion'},
+];
+
+function p(prob){return Math.random()<prob;}
+function qs(h,a){
+  let hS=0,aS=0;
+  for(let i=0;i<36;i++){if(p(.18+(Math.random()-.5)*.1))hS++;if(p(.18+(Math.random()-.5)*.1))aS++;}
+  if(hS===aS){if(p(.5))hS++;else aS++;}
+  return {h,a,hS,aS,w:hS>aS?h:a};
+}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+
+// ============================================================
+// NATIONS
+// ============================================================
+function renderNations(){
+  const groups={};
+  NATIONS_20.forEach(n=>{if(!groups[n.group])groups[n.group]=[];groups[n.group].push(n);});
+  const gc=document.getElementById('nations-groups');
+  gc.innerHTML=Object.entries(groups).map(([g,teams])=>`
+    <div class="group-card">
+      <div class="group-card-title">GRUPPO ${g}</div>
+      ${teams.map((t,i)=>`<div class="group-team">
+        <span class="qual-indicator" style="background:${i===0?'var(--accent-green)':i===1?'rgba(255,255,255,.2)':'rgba(255,255,255,.1)'}"></span>
+        <span>${t.flag}</span><span>${t.name}</span>
+      </div>`).join('')}
+    </div>`).join('');
+  // Sample squads
+  const sampleNations = NATIONS_20.slice(0,6);
+  const sq=document.getElementById('nations-squads');
+  sq.innerHTML=sampleNations.map(n=>{
+    const roles=['POR','POR','DIF','DIF','DIF','DIF','CC','CC','CC','CC','ATT','ATT','ATT','ATT'];
+    const posColors={'POR':'por','DIF':'dif','CC':'cc','ATT':'att'};
+    const ovr=Math.round(Math.random()*10+70);
+    return `<div class="squad-card">
+      <div class="squad-header">
+        <span class="squad-flag">${n.flag}</span>
+        <span class="squad-name">${n.name}</span>
+        <span class="squad-ovr">OVR ${ovr}</span>
+      </div>
+      ${roles.map((r,i)=>`<div class="player-mini">
+        <span class="pos-badge pos-${posColors[r]}">${r}</span>
+        <span style="flex:1;color:var(--text-secondary);font-family:'Rajdhani',sans-serif;font-weight:600;">Giocatore ${i+1}</span>
+        <span style="font-size:.72rem;color:var(--text-muted);">${Math.round(Math.random()*15+68)}</span>
+      </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+function simNations(){
+  const groups={};
+  NATIONS_20.forEach(n=>{if(!groups[n.group])groups[n.group]=[];groups[n.group].push(n);});
+  const groupWinners=Object.values(groups).map(g=>pick(g));
+  // simulate through to final
+  let remaining=[...groupWinners];
+  while(remaining.length>1){
+    const next=[];
+    for(let i=0;i<remaining.length;i+=2){
+      if(i+1<remaining.length) next.push(Math.random()>.5?remaining[i]:remaining[i+1]);
+      else next.push(remaining[i]);
+    }
+    remaining=next;
+  }
+  const champion=remaining[0];
+  document.getElementById('nations-result').innerHTML=`
+    <div style="background:rgba(79,195,247,.06);border:1px solid rgba(79,195,247,.2);border-radius:12px;padding:1.2rem;text-align:center;">
+      <div style="font-size:2rem;margin-bottom:.5rem;">🌍</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:2px;color:var(--accent-blue);">CAMPIONE KINGS NATIONS 2026</div>
+      <div style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.3rem;color:var(--text-primary);margin-top:.5rem;">${champion.flag} ${champion.name}</div>
+    </div>`;
+}
+
+// ============================================================
+// SPLIT
+// ============================================================
+function renderSplit(){
+  const el=document.getElementById('split-leagues');
+  el.innerHTML=SPLIT_LEAGUES.map(lg=>{
+    const teams=[...lg.teams];
+    const pts=teams.map(t=>({name:t,pts:Math.floor(Math.random()*30)+5})).sort((a,b)=>b.pts-a.pts);
+    return `<div style="background:var(--kings-card);border:1px solid var(--kings-border);border-radius:12px;padding:1rem;margin-bottom:1rem;">
+      <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.8rem;">
+        <span style="font-size:1.2rem;">${lg.flag}</span>
+        <span style="font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:1px;">${lg.name}</span>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:.8rem;">
+        <thead><tr style="color:var(--text-muted);font-size:.65rem;font-family:'Rajdhani',sans-serif;letter-spacing:1px;">
+          <th style="text-align:left;padding:.3rem .5rem;">#</th><th style="text-align:left;padding:.3rem .5rem;">Squadra</th><th style="text-align:center;">Pts</th><th style="text-align:center;">Stato</th>
+        </tr></thead>
+        <tbody>${pts.map((t,i)=>{
+          const col=i<2?'var(--accent-green)':i<4?'var(--gold)':i<8?'var(--accent-blue)':'var(--accent-red)';
+          const label=i<2?'Semifinale':i<4?'Quarti':i<8?'Last Chance':'—';
+          return`<tr style="border-bottom:1px solid rgba(255,255,255,.03);">
+            <td style="padding:.35rem .5rem;color:var(--text-muted);font-family:'Bebas Neue',sans-serif;">${i+1}</td>
+            <td style="padding:.35rem .5rem;font-family:'Rajdhani',sans-serif;font-weight:600;">${t.name}</td>
+            <td style="text-align:center;font-family:'Bebas Neue',sans-serif;font-size:1rem;color:var(--gold);">${t.pts}</td>
+            <td style="text-align:center;font-size:.65rem;color:${col};letter-spacing:1px;font-family:'Rajdhani',sans-serif;">${label}</td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// WCC
+// ============================================================
+function renderWCC(){
+  // Teams grid
+  const leagueColors={'ITA':'rgba(0,150,220,.15)','ESP':'rgba(230,57,70,.15)','GER':'rgba(255,200,0,.15)','FRA':'rgba(100,120,255,.15)','MEX':'rgba(0,150,60,.15)','BRA':'rgba(0,100,220,.15)','ARG':'rgba(100,180,255,.15)','PRT':'rgba(255,100,0,.15)','ENG':'rgba(200,50,50,.15)','USA':'rgba(0,50,200,.15)','EUR':'rgba(255,215,0,.15)'};
+  const tg=document.getElementById('wcc-teams-grid');
+  const byLeague={};
+  WCC_TEAMS.forEach(t=>{if(!byLeague[t.league])byLeague[t.league]=[];byLeague[t.league].push(t);});
+  tg.innerHTML=Object.entries(byLeague).map(([lg,teams])=>`
+    <div style="margin-bottom:.8rem;">
+      <div style="font-size:.7rem;color:var(--text-muted);letter-spacing:2px;font-family:'Rajdhani',sans-serif;margin-bottom:.4rem;">${teams[0].flag} ${lg}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:.4rem;">
+        ${teams.map(t=>`<span style="padding:3px 10px;border-radius:6px;background:${leagueColors[lg]||'rgba(255,255,255,.05)'};font-size:.78rem;font-family:'Rajdhani',sans-serif;font-weight:600;">${t.name}${t.slot==='KCE Champion'?' 👑':t.slot==='Wild'?' 🌟':''}</span>`).join('')}
+      </div>
+    </div>`).join('');
+
+  // Bracket (Round 1 preview)
+  const teams=[...WCC_TEAMS];
+  // Shuffle for bracket
+  for(let i=teams.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[teams[i],teams[j]]=[teams[j],teams[i]];}
+  const r1pairs=[];
+  for(let i=0;i<16;i++) r1pairs.push({h:teams[i*2]?.name||'TBD',a:teams[i*2+1]?.name||'TBD'});
+  const r2w=r1pairs.slice(0,8).map(p=>({h:'Vince R1',a:'Vince R1'}));
+  const r2l=r1pairs.slice(8,16).map(p=>({h:'Perde R1',a:'Perde R1'}));
+  const lc=r2l.slice(0,4).map((_,i)=>({h:'Vince W '+i,a:'Vince L '+i}));
+  const r8=[...r2w.slice(0,4),...lc.slice(0,4)];
+  const qf=r8.slice(0,4).map(()=>({h:'Vince Ottavi',a:'Vince Ottavi'}));
+  const sf=[{h:'Vince QF1',a:'Vince QF2'},{h:'Vince QF3',a:'Vince QF4'}];
+  const fin=[{h:'Vince SF1',a:'Vince SF2'}];
+
+  const rounds=[
+    {title:'Round 1 (16 match)',matches:r1pairs.slice(0,4),more:12},
+    {title:'Round 2 Winners',matches:r2w.slice(0,3),more:5},
+    {title:'Last Chance',matches:lc.slice(0,2),more:2},
+    {title:'Ottavi di Finale',matches:r8.slice(0,2),more:6},
+    {title:'Quarti',matches:qf.slice(0,2),more:2},
+    {title:'Semifinali',matches:sf},
+    {title:'🏆 FINALE',matches:fin},
+  ];
+  const br=document.getElementById('wcc-bracket');
+  br.innerHTML=rounds.map(r=>`<div class="round-col">
+    <div class="round-title">${r.title}</div>
+    ${r.matches.map(m=>`<div class="wcc-match">
+      <div class="wcc-team ${m.h.includes('Vince')||m.h.includes('Perde')?'tbd':''}"><span>${m.h}</span><span class="wcc-score">—</span></div>
+      <div class="wcc-team ${m.a.includes('Vince')||m.a.includes('Perde')?'tbd':''}"><span>${m.a}</span><span class="wcc-score">—</span></div>
+    </div>`).join('')}
+    ${r.more?`<div style="font-size:.7rem;color:var(--text-muted);text-align:center;padding:.4rem;font-family:'Rajdhani',sans-serif;">+${r.more} altre partite</div>`:''}
+  </div>`).join('');
+}
+
+function simWCC(){
+  const t=pick(WCC_TEAMS);
+  document.getElementById('wcc-result').innerHTML=`
+    <div style="background:rgba(255,215,0,.06);border:1px solid rgba(255,215,0,.2);border-radius:12px;padding:1.2rem;text-align:center;">
+      <div style="font-size:2rem;margin-bottom:.5rem;">🏆</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:2px;color:var(--gold);">CAMPIONE KINGS WORLD CUP CLUBS 2026</div>
+      <div style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.3rem;margin-top:.5rem;">${t.flag} ${t.name} <span style="color:var(--text-muted);font-size:.85rem;">(${t.league})</span></div>
+    </div>`;
+}
+
+function switchPane(id, el){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.comp-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('pane-'+id).classList.add('active');
+  el.classList.add('active');
+}
+
+// INIT
+renderNations();
+renderSplit();
+renderWCC();
+</script>
+</body>
+</html>

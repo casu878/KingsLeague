@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kings Cup Europe — Bracket & Calendario</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#FFD700;--kings-dark:#0A0A0F;--kings-surface:#12121A;--kings-card:#1A1A26;--kings-border:rgba(255,215,0,0.15);--text-primary:#F0F0FF;--text-secondary:#9898B0;--text-muted:#5A5A70;--accent-blue:#4FC3F7;--accent-green:#69F0AE;--accent-red:#E63946;--accent-purple:#CE93D8;--accent-orange:#FF9800;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;background:var(--kings-dark);color:var(--text-primary);min-height:100vh;}
+.topbar{background:var(--kings-surface);border-bottom:1px solid var(--kings-border);padding:.6rem 1.2rem;display:flex;align-items:center;gap:1rem;}
+.topbar-title{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:2px;color:var(--gold);}
+.topbar-sub{font-size:.75rem;color:var(--text-muted);font-family:'Rajdhani',sans-serif;letter-spacing:2px;}
+.back-btn{background:none;border:none;color:var(--text-secondary);cursor:pointer;font-size:1.2rem;padding:4px 8px;border-radius:6px;}
+.back-btn:hover{color:var(--text-primary);background:rgba(255,255,255,.05);}
+
+/* Tabs */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--kings-border);background:var(--kings-surface);padding:0 1.2rem;}
+.tab{padding:.7rem 1.2rem;cursor:pointer;font-size:.82rem;color:var(--text-secondary);border-bottom:2px solid transparent;transition:all .2s;font-family:'Rajdhani',sans-serif;font-weight:600;letter-spacing:1px;}
+.tab:hover{color:var(--text-primary);}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+.tab-pane{display:none;padding:1.2rem 1.5rem;}
+.tab-pane.active{display:block;}
+
+/* Nation selector */
+.nation-bar{display:flex;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap;}
+.nation-btn{padding:.4rem 1rem;border-radius:20px;border:1px solid var(--kings-border);background:none;color:var(--text-secondary);cursor:pointer;font-family:'Rajdhani',sans-serif;font-weight:600;font-size:.8rem;transition:all .2s;}
+.nation-btn.active{background:rgba(255,215,0,.1);border-color:var(--gold);color:var(--gold);}
+
+/* Calendar */
+.calendar-grid{display:flex;flex-direction:column;gap:.8rem;}
+.matchday-header{font-family:'Bebas Neue',sans-serif;font-size:.9rem;letter-spacing:2px;color:var(--text-muted);padding:.5rem 0 .3rem;border-bottom:1px solid var(--kings-border);display:flex;align-items:center;gap:.8rem;}
+.matchday-date{font-size:.75rem;color:var(--accent-blue);font-family:'Rajdhani',sans-serif;background:rgba(79,195,247,.08);padding:2px 8px;border-radius:4px;}
+.match-row{display:flex;align-items:center;gap:.8rem;padding:.6rem .8rem;background:var(--kings-card);border:1px solid var(--kings-border);border-radius:10px;transition:border-color .2s;cursor:pointer;}
+.match-row:hover{border-color:var(--kings-border-hover,rgba(255,215,0,.4));}
+.match-team{flex:1;font-family:'Rajdhani',sans-serif;font-weight:600;font-size:.9rem;}
+.match-team.home{text-align:right;}
+.match-score{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:var(--gold);min-width:70px;text-align:center;}
+.match-score.pending{color:var(--text-muted);font-size:.9rem;letter-spacing:1px;}
+.match-group{font-size:.6rem;letter-spacing:2px;padding:2px 8px;border-radius:4px;font-family:'Rajdhani',sans-serif;font-weight:700;}
+.g-a{background:rgba(79,195,247,.1);color:var(--accent-blue);}
+.g-b{background:rgba(206,147,216,.1);color:var(--accent-purple);}
+.g-lc{background:rgba(255,152,0,.1);color:var(--accent-orange);}
+.g-qf{background:rgba(105,240,174,.1);color:var(--accent-green);}
+.g-sf{background:rgba(255,215,0,.1);color:var(--gold);}
+.g-f{background:rgba(230,57,70,.15);color:var(--accent-red);}
+.g-f4{background:rgba(255,215,0,.15);color:var(--gold);border:1px solid rgba(255,215,0,.3);}
+
+.sim-btn{padding:3px 8px;border-radius:6px;border:1px solid var(--kings-border);background:none;color:var(--text-muted);cursor:pointer;font-size:.7rem;font-family:'Rajdhani',sans-serif;transition:all .2s;margin-left:auto;}
+.sim-btn:hover{border-color:var(--gold);color:var(--gold);}
+.sim-btn.done{border-color:var(--accent-green);color:var(--accent-green);}
+
+/* BRACKET */
+.bracket-wrap{overflow-x:auto;padding-bottom:1rem;}
+.bracket{display:flex;gap:0;align-items:flex-start;}
+.bracket-round{min-width:190px;padding:0 .5rem;}
+.bracket-round-title{font-family:'Bebas Neue',sans-serif;font-size:.85rem;letter-spacing:2px;color:var(--text-muted);margin-bottom:.8rem;text-align:center;}
+.bracket-matches{display:flex;flex-direction:column;gap:.5rem;}
+.bracket-match{background:var(--kings-card);border:1px solid var(--kings-border);border-radius:8px;overflow:hidden;position:relative;}
+.bracket-team{padding:.5rem .7rem;font-family:'Rajdhani',sans-serif;font-weight:600;font-size:.82rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.04);}
+.bracket-team:last-child{border-bottom:none;}
+.bracket-team.winner{background:rgba(255,215,0,.06);color:var(--gold);}
+.bracket-team.tbd{color:var(--text-muted);font-style:italic;font-size:.75rem;}
+.bracket-score{font-family:'Bebas Neue',sans-serif;font-size:.95rem;color:var(--gold);}
+.bracket-score.pending{color:var(--text-muted);font-size:.75rem;}
+.connector{position:absolute;right:-11px;top:50%;width:11px;height:1px;background:var(--kings-border);}
+
+/* Standings mini */
+.standings-mini{width:100%;border-collapse:collapse;font-size:.82rem;margin-bottom:1rem;}
+.standings-mini th{font-size:.65rem;letter-spacing:2px;color:var(--text-muted);padding:.4rem .6rem;border-bottom:1px solid var(--kings-border);font-family:'Rajdhani',sans-serif;text-transform:uppercase;}
+.standings-mini td{padding:.5rem .6rem;border-bottom:1px solid rgba(255,255,255,.03);}
+.standings-mini tr:hover td{background:rgba(255,255,255,.02);}
+.pos-q{color:var(--accent-green);}
+.pos-qf{color:var(--gold);}
+.pos-lc{color:var(--accent-blue);}
+.pos-out{color:var(--accent-red);}
+.pts-cell{font-family:'Bebas Neue',sans-serif;font-size:1rem;color:var(--gold);}
+
+/* Final 4 */
+.f4-banner{background:linear-gradient(135deg,rgba(255,215,0,.08),rgba(230,57,70,.04));border:1px solid rgba(255,215,0,.2);border-radius:12px;padding:1.2rem;margin-bottom:1.5rem;text-align:center;}
+.f4-title{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:3px;color:var(--gold);}
+.f4-sub{font-size:.8rem;color:var(--text-muted);margin-top:.3rem;font-family:'Rajdhani',sans-serif;letter-spacing:2px;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="back-btn" onclick="history.back()">⬅</button>
+  <div>
+    <div class="topbar-title">👑 KINGS CUP EUROPE 2025</div>
+    <div class="topbar-sub">OTTOBRE — NOVEMBRE 2025</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('calendar',this)">📅 Calendario</div>
+  <div class="tab" onclick="switchTab('bracket',this)">🏆 Bracket</div>
+  <div class="tab" onclick="switchTab('standings',this)">📋 Classifiche</div>
+  <div class="tab" onclick="switchTab('final4',this)">🌍 Final 4</div>
+</div>
+
+<!-- CALENDAR TAB -->
+<div id="tab-calendar" class="tab-pane active">
+  <div class="nation-bar">
+    <button class="nation-btn active" onclick="showNation('ITA',this)">🇮🇹 Italia</button>
+    <button class="nation-btn" onclick="showNation('ESP',this)">🇪🇸 Spagna</button>
+    <button class="nation-btn" onclick="showNation('GER',this)">🇩🇪 Germania</button>
+    <button class="nation-btn" onclick="showNation('FRA',this)">🇫🇷 Francia</button>
+  </div>
+  <div class="calendar-grid" id="calendar-content"></div>
+</div>
+
+<!-- BRACKET TAB -->
+<div id="tab-bracket" class="tab-pane">
+  <div class="nation-bar">
+    <button class="nation-btn active" onclick="showBracket('ITA',this)">🇮🇹 Italia</button>
+    <button class="nation-btn" onclick="showBracket('ESP',this)">🇪🇸 Spagna</button>
+    <button class="nation-btn" onclick="showBracket('GER',this)">🇩🇪 Germania</button>
+    <button class="nation-btn" onclick="showBracket('FRA',this)">🇫🇷 Francia</button>
+  </div>
+  <div class="bracket-wrap" id="bracket-content"></div>
+</div>
+
+<!-- STANDINGS TAB -->
+<div id="tab-standings" class="tab-pane">
+  <div class="nation-bar">
+    <button class="nation-btn active" onclick="showStandings('ITA',this)">🇮🇹 Italia</button>
+    <button class="nation-btn" onclick="showStandings('ESP',this)">🇪🇸 Spagna</button>
+    <button class="nation-btn" onclick="showStandings('GER',this)">🇩🇪 Germania</button>
+    <button class="nation-btn" onclick="showStandings('FRA',this)">🇫🇷 Francia</button>
+  </div>
+  <div id="standings-content"></div>
+</div>
+
+<!-- FINAL 4 TAB -->
+<div id="tab-final4" class="tab-pane">
+  <div class="f4-banner">
+    <div class="f4-title">FINAL 4 EUROPEA 👑</div>
+    <div class="f4-sub">FINE NOVEMBRE 2025 — IL CAMPIONE EUROPEO VA ALLA KINGS WORLD CUP CLUBS</div>
+  </div>
+  <div id="final4-content"></div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const LEAGUES = { ITA:'🇮🇹', ESP:'🇪🇸', GER:'🇩🇪', FRA:'🇫🇷' };
+const LEAGUE_DAYS = { ITA:'Lunedì', ESP:'Martedì', FRA:'Mercoledì', GER:'Venerdì' };
+
+const TEAMS = {
+  ITA: {
+    A: ['Alpak Fc','BIGBRO','Boomers','Circus Fc','TRM FC','Underdogs FC'],
+    B: ['D-Power','Fc Caesar','Fc Zeta','Gear 7 FC','Stallions','Zebras FC']
+  },
+  ESP: {
+    A: ['1K FC','El Barrio','Jijantes FC','La Capital CF','Saiyans FC','Skull FC'],
+    B: ['Los Troncos FC','PIO FC','Porcinos FC','Rayo de Barcelona','Ultimate Móstoles','xBuyer Team']
+  },
+  GER: {
+    A: ['Ruhr Rebels','Schwarzwald Wolves','Berlin Defiance','Blitzschlag FC','Teuton Titans','Rhein Guardians'],
+    B: ['Black Eagle Crew','Northern Sturm','Bavarian Blaze','Prussian Pulse','Frankfurt Firebirds','Saxon Shadows']
+  },
+  FRA: {
+    A: ['Paris Prowlers','Marseille Mirage','Bleu Brigade','Les Renegats','Lyon Lucent','Bastille Breakers'],
+    B: ['Rouge Riot Club','Côte Crew','Lumière Legion','Bordeaux Beasts','Seine Storm FC','Brittany Breakers']
+  }
+};
+
+// Generate round-robin with circle method
+function generateRoundRobin(teams) {
+  const n = teams.length;
+  const t = [...teams];
+  if (n % 2 !== 0) t.push(null);
+  const rounds = [];
+  const half = t.length / 2;
+  for (let r = 0; r < t.length - 1; r++) {
+    const round = [];
+    for (let i = 0; i < half; i++) {
+      if (t[i] && t[t.length-1-i]) round.push({ home: t[i], away: t[t.length-1-i] });
+    }
+    rounds.push(round);
+    const last = t.splice(t.length - 1, 1)[0];
+    t.splice(1, 0, last);
+  }
+  return rounds;
+}
+
+// Base dates (ottobre 2025)
+function getMatchDate(nation, week) {
+  const dayMap = { ITA: 1, ESP: 2, FRA: 3, GER: 5 }; // 1=Mon,2=Tue,3=Wed,5=Fri
+  const baseWeek = new Date('2025-10-06'); // first Monday oct 2025
+  const d = new Date(baseWeek);
+  d.setDate(d.getDate() + (week-1)*7 + (dayMap[nation]-1));
+  return d.toLocaleDateString('it-IT', { weekday:'short', day:'2-digit', month:'short' });
+}
+
+// Playoff dates (after round 5)
+const PLAYOFF_DATES = {
+  LC:  { ITA:'Lun 10 Nov', ESP:'Mar 11 Nov', FRA:'Mer 12 Nov', GER:'Ven 14 Nov' },
+  QF:  { ITA:'Lun 17 Nov', ESP:'Mar 18 Nov', FRA:'Mer 19 Nov', GER:'Ven 21 Nov' },
+  SF:  { ITA:'Lun 24 Nov', ESP:'Mar 25 Nov', FRA:'Mer 26 Nov', GER:'Ven 28 Nov' },
+  FIN: { ITA:'Ven 28 Nov', ESP:'Sab 29 Nov', FRA:'Dom 30 Nov', GER:'Dom 30 Nov' },
+  F4:  'Sab 6 Dic 2025'
+};
+
+// Standings store
+let standings = {};
+// Match results store
+let matchResults = {};
+
+function initStandings() {
+  ['ITA','ESP','GER','FRA'].forEach(lg => {
+    ['A','B'].forEach(g => {
+      standings[lg+g] = TEAMS[lg][g].map(t => ({ name:t, g:0,w:0,d:0,l:0,gf:0,ga:0,pts:0 }));
+    });
+  });
+}
+initStandings();
+
+// Simulate a match quick (for bracket)
+function quickSim(home, away) {
+  const hPow = 70 + Math.random()*15;
+  const aPow = 70 + Math.random()*15;
+  let hS = 0, aS = 0;
+  for (let m=1; m<=36; m++) {
+    const hP = Math.max(.05, Math.min(.45, .18 + (hPow-aPow)/200));
+    const aP = Math.max(.05, Math.min(.45, .18 + (aPow-hPow)/200));
+    if (Math.random() < hP) hS++;
+    if (Math.random() < aP) aS++;
+  }
+  let winner, pts;
+  if (hS !== aS) {
+    winner = hS > aS ? home : away;
+    const ptsH = hS>aS?3:0, ptsA = hS>aS?0:3;
+    return { home, away, hS, aS, winner, ptsH, ptsA };
+  } else {
+    // Shootout
+    let shH=0,shA=0;
+    for(let i=0;i<5;i++){if(Math.random()<.65)shH++;if(Math.random()<.65)shA++;}
+    while(shH===shA){if(Math.random()<.5)shH++;else shA++;}
+    winner = shH>shA ? home : away;
+    const ptsH = winner===home?2:1, ptsA = winner===away?2:1;
+    const fhS = winner===home?hS+1:hS, faS = winner===away?aS+1:aS;
+    return { home, away, hS:fhS, aS:faS, winner, ptsH, ptsA, shootout:true };
+  }
+}
+
+function updateStandings(lg, g, result) {
+  const key = lg+g;
+  const st = standings[key];
+  const h = st.find(x=>x.name===result.home);
+  const a = st.find(x=>x.name===result.away);
+  if (!h||!a) return;
+  h.g++; a.g++;
+  h.gf+=result.hS; h.ga+=result.aS;
+  a.gf+=result.aS; a.ga+=result.hS;
+  h.pts+=result.ptsH; a.pts+=result.ptsA;
+  if(result.ptsH===3){h.w++;a.l++;}
+  else if(result.ptsA===3){a.w++;h.l++;}
+  else{h.d++;a.d++;}
+  st.sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf);
+}
+
+// ============================================================
+// BRACKET DATA
+// ============================================================
+let bracketData = {};
+['ITA','ESP','GER','FRA'].forEach(lg => {
+  bracketData[lg] = {
+    LC: [ // Last Chance: 3A vs 4B, 3B vs 4A
+      { home:'3° Girone A', away:'4° Girone B', result:null },
+      { home:'3° Girone B', away:'4° Girone A', result:null },
+    ],
+    QF: [ // Quarti: 2A vs LC1W, 2B vs LC2W
+      { home:'2° Girone A', away:'Vince LC1', result:null },
+      { home:'2° Girone B', away:'Vince LC2', result:null },
+    ],
+    SF: [ // Semifinali: 1A vs QF2W, 1B vs QF1W
+      { home:'1° Girone A', away:'Vince QF2', result:null },
+      { home:'1° Girone B', away:'Vince QF1', result:null },
+    ],
+    FIN: [
+      { home:'Vince SF1', away:'Vince SF2', result:null }
+    ],
+    champion: null
+  };
+});
+
+// ============================================================
+// RENDER FUNCTIONS
+// ============================================================
+let currentNation = 'ITA';
+
+function showNation(lg, btn) {
+  currentNation = lg;
+  document.querySelectorAll('#tab-calendar .nation-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCalendar(lg);
+}
+function switchTab(id, el) {
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  el.classList.add('active');
+}
+
+function renderCalendar(lg) {
+  const rounds_A = generateRoundRobin(TEAMS[lg].A);
+  const rounds_B = generateRoundRobin(TEAMS[lg].B);
+  const maxRounds = Math.max(rounds_A.length, rounds_B.length);
+  const flag = LEAGUES[lg];
+  let html = '';
+
+  for (let r=0; r<maxRounds; r++) {
+    const date = getMatchDate(lg, r+1);
+    html += `<div>
+      <div class="matchday-header">
+        <span>GIORNATA ${r+1}</span>
+        <span class="matchday-date">${LEAGUE_DAYS[lg]} · ${date}</span>
+        <span style="font-size:.65rem;color:var(--text-muted);">Girone A + B</span>
+      </div>`;
+    // Girone A
+    (rounds_A[r]||[]).forEach(m => {
+      const key = `${lg}A_r${r}_${m.home}_${m.away}`;
+      const res = matchResults[key];
+      html += `<div class="match-row" onclick="simMatch('${lg}','A',${r},'${m.home}','${m.away}','${key}')">
+        <span class="match-group g-a">A</span>
+        <span class="match-team home">${m.home}</span>
+        <span class="match-score ${res?'':'pending'}">${res?res.hS+' — '+res.aS:'VS'}</span>
+        <span class="match-team">${m.away}</span>
+        ${res?`<span style="font-size:.65rem;color:var(--accent-green);margin-left:.5rem;">✓</span>`:`<button class="sim-btn" onclick="event.stopPropagation();simMatch('${lg}','A',${r},'${m.home}','${m.away}','${key}')">▶ Simula</button>`}
+      </div>`;
+    });
+    // Girone B
+    (rounds_B[r]||[]).forEach(m => {
+      const key = `${lg}B_r${r}_${m.home}_${m.away}`;
+      const res = matchResults[key];
+      html += `<div class="match-row" onclick="simMatch('${lg}','B',${r},'${m.home}','${m.away}','${key}')">
+        <span class="match-group g-b">B</span>
+        <span class="match-team home">${m.home}</span>
+        <span class="match-score ${res?'':'pending'}">${res?res.hS+' — '+res.aS:'VS'}</span>
+        <span class="match-team">${m.away}</span>
+        ${res?`<span style="font-size:.65rem;color:var(--accent-green);margin-left:.5rem;">✓</span>`:`<button class="sim-btn" onclick="event.stopPropagation();simMatch('${lg}','B',${r},'${m.home}','${m.away}','${key}')">▶ Simula</button>`}
+      </div>`;
+    });
+    html += '</div>';
+  }
+
+  // Playoff section
+  html += `<div>
+    <div class="matchday-header"><span>LAST CHANCE</span><span class="matchday-date">${PLAYOFF_DATES.LC[lg]}</span></div>
+    ${bracketData[lg].LC.map((m,i)=>{
+      const res=m.result;
+      return `<div class="match-row">
+        <span class="match-group g-lc">LC</span>
+        <span class="match-team home">${m.home}</span>
+        <span class="match-score ${res?'':'pending'}">${res?res.hS+' — '+res.aS:'VS'}</span>
+        <span class="match-team">${m.away}</span>
+        ${res?`<span style="font-size:.65rem;color:var(--accent-green);margin-left:.5rem;">✓ ${res.winner}</span>`:`<button class="sim-btn" onclick="simPlayoff('${lg}','LC',${i})">▶ Simula</button>`}
+      </div>`;
+    }).join('')}
+  </div>
+  <div>
+    <div class="matchday-header"><span>QUARTI DI FINALE</span><span class="matchday-date">${PLAYOFF_DATES.QF[lg]}</span></div>
+    ${bracketData[lg].QF.map((m,i)=>{
+      const res=m.result;
+      return `<div class="match-row">
+        <span class="match-group g-qf">QF</span>
+        <span class="match-team home">${m.home}</span>
+        <span class="match-score ${res?'':'pending'}">${res?res.hS+' — '+res.aS:'VS'}</span>
+        <span class="match-team">${m.away}</span>
+        ${res?`<span style="font-size:.65rem;color:var(--accent-green);margin-left:.5rem;">✓ ${res.winner}</span>`:`<button class="sim-btn" onclick="simPlayoff('${lg}','QF',${i})">▶ Simula</button>`}
+      </div>`;
+    }).join('')}
+  </div>
+  <div>
+    <div class="matchday-header"><span>SEMIFINALI</span><span class="matchday-date">${PLAYOFF_DATES.SF[lg]}</span></div>
+    ${bracketData[lg].SF.map((m,i)=>{
+      const res=m.result;
+      return `<div class="match-row">
+        <span class="match-group g-sf">SF</span>
+        <span class="match-team home">${m.home}</span>
+        <span class="match-score ${res?'':'pending'}">${res?res.hS+' — '+res.aS:'VS'}</span>
+        <span class="match-team">${m.away}</span>
+        ${res?`<span style="font-size:.65rem;color:var(--accent-green);margin-left:.5rem;">✓ ${res.winner}</span>`:`<button class="sim-btn" onclick="simPlayoff('${lg}','SF',${i})">▶ Simula</button>`}
+      </div>`;
+    }).join('')}
+  </div>
+  <div>
+    <div class="matchday-header"><span>🏆 FINALE NAZIONALE</span><span class="matchday-date">${PLAYOFF_DATES.FIN[lg]}</span></div>
+    ${bracketData[lg].FIN.map((m,i)=>{
+      const res=m.result;
+      return `<div class="match-row" style="border-color:rgba(255,215,0,.3);">
+        <span class="match-group g-f">FIN</span>
+        <span class="match-team home" style="color:var(--gold);">${m.home}</span>
+        <span class="match-score ${res?'':'pending'}">${res?res.hS+' — '+res.aS:'VS'}</span>
+        <span class="match-team" style="color:var(--gold);">${m.away}</span>
+        ${res?`<span style="font-size:.7rem;color:var(--gold);margin-left:.5rem;">🏆 ${res.winner}</span>`:`<button class="sim-btn" onclick="simPlayoff('${lg}','FIN',0)">▶ Simula</button>`}
+      </div>`;
+    }).join('')}
+  </div>`;
+
+  document.getElementById('calendar-content').innerHTML = html;
+}
+
+function simMatch(lg, group, round, home, away, key) {
+  if (matchResults[key]) return; // already played
+  const result = quickSim(home, away);
+  matchResults[key] = result;
+  updateStandings(lg, group, result);
+  renderCalendar(lg);
+  renderStandingsFor(lg);
+  showNotif(`${home} ${result.hS} — ${result.aS} ${away}${result.shootout?' (SO)':''}`);
+}
+
+function simPlayoff(lg, phase, idx) {
+  const match = bracketData[lg][phase][idx];
+  if (!match || match.result) return;
+  const result = quickSim(match.home, match.away);
+  match.result = result;
+  // Propagate winner
+  if (phase === 'LC') {
+    bracketData[lg].QF[idx].away = result.winner;
+    bracketData[lg].QF[idx].home = standings[lg+'A']?.[1]?.name||standings[lg+'B']?.[1]?.name||match.home;
+    if (idx===0) bracketData[lg].QF[0].home = standings[lg+'A']?.[1]?.name||'2° Girone A';
+    if (idx===1) bracketData[lg].QF[1].home = standings[lg+'B']?.[1]?.name||'2° Girone B';
+  }
+  if (phase === 'QF') {
+    bracketData[lg].SF[idx===0?1:0].away = result.winner;
+    if (idx===0) { bracketData[lg].SF[0].home = standings[lg+'A']?.[0]?.name||'1° Girone A'; bracketData[lg].SF[0].away = result.winner; }
+    if (idx===1) { bracketData[lg].SF[1].home = standings[lg+'B']?.[0]?.name||'1° Girone B'; bracketData[lg].SF[1].away = bracketData[lg].QF[0].result?.winner||'Vince QF1'; }
+  }
+  if (phase === 'SF') {
+    if (idx===0) bracketData[lg].FIN[0].home = result.winner;
+    if (idx===1) bracketData[lg].FIN[0].away = result.winner;
+  }
+  if (phase === 'FIN') {
+    bracketData[lg].champion = result.winner;
+    // Add to final4
+    renderFinal4();
+    showNotif(`🏆 Campione ${lg}: ${result.winner}!`);
+  }
+  renderCalendar(lg);
+  renderBracket(lg);
+}
+
+function simAllGroups(lg) {
+  const rounds_A = generateRoundRobin(TEAMS[lg].A);
+  const rounds_B = generateRoundRobin(TEAMS[lg].B);
+  rounds_A.forEach((round,r) => round.forEach(m => {
+    const key=`${lg}A_r${r}_${m.home}_${m.away}`;
+    if(!matchResults[key]){const res=quickSim(m.home,m.away);matchResults[key]=res;updateStandings(lg,'A',res);}
+  }));
+  rounds_B.forEach((round,r) => round.forEach(m => {
+    const key=`${lg}B_r${r}_${m.home}_${m.away}`;
+    if(!matchResults[key]){const res=quickSim(m.home,m.away);matchResults[key]=res;updateStandings(lg,'B',res);}
+  }));
+  renderCalendar(lg); renderStandingsFor(lg); renderBracket(lg);
+  showNotif(`Tutti i gironi ${lg} simulati!`);
+}
+
+function renderBracket(lg) {
+  const stA = standings[lg+'A'] || [];
+  const stB = standings[lg+'B'] || [];
+  const bd = bracketData[lg];
+  // Update bracket names from standings
+  if(stA[0]) bd.SF[0].home = stA[0].name;
+  if(stB[0]) bd.SF[1].home = stB[0].name;
+
+  const rounds = [
+    { title:'Last Chance', matches: bd.LC },
+    { title:'Quarti di Finale', matches: bd.QF },
+    { title:'Semifinali', matches: bd.SF },
+    { title:'🏆 Finale', matches: bd.FIN },
+  ];
+
+  let html = `<div class="bracket">`;
+  rounds.forEach(rnd => {
+    html += `<div class="bracket-round">
+      <div class="bracket-round-title">${rnd.title}</div>
+      <div class="bracket-matches" style="gap:${rnd.title.includes('Finale')?'2rem':'1rem'};">`;
+    rnd.matches.forEach(m => {
+      const r = m.result;
+      html += `<div class="bracket-match">
+        <div class="bracket-team ${r&&r.winner===m.home?'winner':''} ${m.home.includes('Vince')||m.home.includes('°')?'tbd':''}">
+          <span>${m.home}</span>
+          <span class="bracket-score ${r?'':'pending'}">${r?r.hS:'—'}</span>
+        </div>
+        <div class="bracket-team ${r&&r.winner===m.away?'winner':''} ${m.away.includes('Vince')||m.away.includes('°')?'tbd':''}">
+          <span>${m.away}</span>
+          <span class="bracket-score ${r?'':'pending'}">${r?r.aS:'—'}</span>
+        </div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+  if(bd.champion) html += `<div class="bracket-round" style="display:flex;align-items:center;">
+    <div style="text-align:center;">
+      <div style="font-size:2rem;margin-bottom:.5rem;">🏆</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:2px;color:var(--gold);">CAMPIONE</div>
+      <div style="font-family:'Rajdhani',sans-serif;font-weight:700;color:var(--gold);">${bd.champion}</div>
+    </div>
+  </div>`;
+  html += '</div>';
+  html += `<div style="margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap;">
+    <button style="padding:.5rem 1rem;border-radius:8px;border:1px solid var(--gold);background:rgba(255,215,0,.08);color:var(--gold);cursor:pointer;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.8rem;" onclick="simAllGroups('${lg}')">⚡ Simula tutti i gironi</button>
+    <button style="padding:.5rem 1rem;border-radius:8px;border:1px solid var(--kings-border);background:none;color:var(--text-secondary);cursor:pointer;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.8rem;" onclick="simAllPlayoffs('${lg}')">🏆 Simula tutto il bracket</button>
+  </div>`;
+  document.getElementById('bracket-content').innerHTML = html;
+}
+
+function simAllPlayoffs(lg) {
+  ['LC','QF','SF','FIN'].forEach(phase => {
+    bracketData[lg][phase].forEach((m,i) => { if(!m.result) simPlayoff(lg,phase,i); });
+  });
+}
+
+function showBracket(lg, btn) {
+  document.querySelectorAll('#tab-bracket .nation-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  renderBracket(lg);
+}
+
+function renderStandingsFor(lg) {
+  let html='';
+  ['A','B'].forEach(g=>{
+    const st=standings[lg+g];
+    html+=`<div style="font-family:'Bebas Neue',sans-serif;font-size:.9rem;letter-spacing:2px;color:var(--text-muted);padding:.5rem .6rem .3rem;border-bottom:1px solid var(--kings-border);margin-bottom:.5rem;">GIRONE ${g}</div>
+    <table class="standings-mini">
+      <thead><tr><th>#</th><th>Squadra</th><th>G</th><th>V</th><th>P</th><th>GF</th><th>GA</th><th>DR</th><th>Pts</th></tr></thead>
+      <tbody>${st.map((r,i)=>{
+        const pc=i===0?'pos-q':i===1?'pos-qf':i<4?'pos-lc':'pos-out';
+        return`<tr><td><span class="${pc}" style="font-family:'Bebas Neue',sans-serif;">${i+1}</span></td><td style="font-family:'Rajdhani',sans-serif;font-weight:600;">${r.name}</td><td>${r.g}</td><td>${r.w}</td><td>${r.d}</td><td>${r.gf}</td><td>${r.ga}</td><td>${r.gf-r.ga}</td><td class="pts-cell">${r.pts}</td></tr>`;
+      }).join('')}</tbody>
+    </table>
+    <div style="display:flex;gap:.8rem;padding:.4rem .6rem;font-size:.7rem;color:var(--text-muted);flex-wrap:wrap;margin-bottom:1rem;">
+      <span><span class="pos-q">■</span> Semifinale diretta</span>
+      <span><span class="pos-qf">■</span> Quarti</span>
+      <span><span class="pos-lc">■</span> Last Chance</span>
+      <span><span class="pos-out">■</span> Eliminato</span>
+    </div>`;
+  });
+  document.getElementById('standings-content').innerHTML = html;
+}
+function showStandings(lg, btn) {
+  document.querySelectorAll('#tab-standings .nation-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderStandingsFor(lg);
+}
+
+function renderFinal4() {
+  const champs = ['ITA','ESP','GER','FRA'].map(lg=>({lg,team:bracketData[lg].champion||`Campione ${lg}`}));
+  const sf = [[champs[0],champs[3]],[champs[1],champs[2]]];
+  let html=`<div style="font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:2px;color:var(--text-muted);margin-bottom:1rem;">CAMPIONI NAZIONALI</div>
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-bottom:1.5rem;">
+  ${champs.map(c=>`<div style="background:var(--kings-card);border:1px solid var(--kings-border);border-radius:10px;padding:1rem;text-align:center;">
+    <div style="font-size:1.3rem;">${LEAGUES[c.lg]}</div>
+    <div style="font-size:.65rem;color:var(--text-muted);letter-spacing:2px;font-family:'Rajdhani',sans-serif;margin:.3rem 0;">CAMPIONE</div>
+    <div style="font-family:'Rajdhani',sans-serif;font-weight:700;color:var(--gold);">${c.team}</div>
+  </div>`).join('')}</div>
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:2px;color:var(--text-muted);margin-bottom:1rem;">BRACKET FINAL 4 — ${PLAYOFF_DATES.F4}</div>
+  <div class="bracket-wrap"><div class="bracket">
+    <div class="bracket-round"><div class="bracket-round-title">Semifinali</div><div class="bracket-matches">
+    ${sf.map(pair=>`<div class="bracket-match">
+      <div class="bracket-team"><span>${pair[0].team}</span><span class="bracket-score pending">—</span></div>
+      <div class="bracket-team"><span>${pair[1].team}</span><span class="bracket-score pending">—</span></div>
+    </div>`).join('')}
+    </div></div>
+    <div class="bracket-round"><div class="bracket-round-title">🏆 Finale Europea</div><div class="bracket-matches">
+      <div class="bracket-match">
+        <div class="bracket-team tbd"><span>Vince SF1</span><span class="bracket-score pending">—</span></div>
+        <div class="bracket-team tbd"><span>Vince SF2</span><span class="bracket-score pending">—</span></div>
+      </div>
+    </div></div>
+    <div class="bracket-round" style="display:flex;align-items:center;">
+      <div style="text-align:center;padding:1rem;">
+        <div style="font-size:1.5rem;">👑</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:.85rem;letter-spacing:2px;color:var(--gold);">CAMPIONE EUROPEO</div>
+        <div style="font-size:.75rem;color:var(--text-muted);margin-top:.3rem;font-family:'Rajdhani',sans-serif;">→ Kings World Cup Clubs 2026</div>
+      </div>
+    </div>
+  </div></div>`;
+  document.getElementById('final4-content').innerHTML = html;
+}
+
+function showNotif(msg) {
+  const n=document.createElement('div');
+  n.style.cssText='position:fixed;bottom:1.5rem;right:1.5rem;background:#1A1A26;border:1px solid var(--gold);border-radius:10px;padding:.7rem 1.2rem;font-size:.85rem;z-index:500;animation:slideIn .3s ease;max-width:300px;font-family:Rajdhani,sans-serif;font-weight:600;color:var(--gold);';
+  n.textContent=msg;
+  document.body.appendChild(n);
+  setTimeout(()=>n.remove(),2500);
+}
+
+// INIT
+renderCalendar('ITA');
+renderBracket('ITA');
+renderStandingsFor('ITA');
+renderFinal4();
+</script>
+</body>
+</html>

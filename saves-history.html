@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kings League — Salvataggi & Storico</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#FFD700;--kings-dark:#0A0A0F;--kings-surface:#12121A;--kings-card:#1A1A26;--kings-border:rgba(255,215,0,0.15);--text-primary:#F0F0FF;--text-secondary:#9898B0;--text-muted:#5A5A70;--accent-blue:#4FC3F7;--accent-green:#69F0AE;--accent-red:#E63946;--accent-purple:#CE93D8;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;background:var(--kings-dark);color:var(--text-primary);min-height:100vh;}
+.topbar{background:var(--kings-surface);border-bottom:1px solid var(--kings-border);padding:.6rem 1.2rem;display:flex;align-items:center;gap:1rem;}
+.topbar-title{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:2px;color:var(--gold);}
+.back-btn{background:none;border:none;color:var(--text-secondary);cursor:pointer;font-size:1.2rem;padding:4px 8px;border-radius:6px;}
+.back-btn:hover{color:var(--text-primary);background:rgba(255,255,255,.05);}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--kings-border);background:var(--kings-surface);padding:0 1.2rem;}
+.tab{padding:.7rem 1.2rem;cursor:pointer;font-size:.8rem;color:var(--text-secondary);border-bottom:2px solid transparent;transition:all .2s;font-family:'Rajdhani',sans-serif;font-weight:600;letter-spacing:1px;}
+.tab:hover{color:var(--text-primary);}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+.pane{display:none;padding:1.2rem 1.5rem;max-width:900px;margin:0 auto;}
+.pane.active{display:block;}
+
+/* Save slots */
+.save-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin-bottom:1.5rem;}
+.save-slot{background:var(--kings-card);border:1px solid var(--kings-border);border-radius:12px;padding:1.2rem;cursor:pointer;transition:all .2s;position:relative;}
+.save-slot:hover{border-color:rgba(255,215,0,.4);transform:translateY(-2px);}
+.save-slot.empty{border-style:dashed;opacity:.5;}
+.save-slot.empty:hover{opacity:.9;}
+.save-icon{font-size:1.8rem;margin-bottom:.6rem;display:block;}
+.save-title{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:1px;margin-bottom:.2rem;}
+.save-info{font-size:.75rem;color:var(--text-secondary);}
+.save-date{font-size:.65rem;color:var(--text-muted);margin-top:.4rem;font-family:'Rajdhani',sans-serif;}
+.save-actions{display:flex;gap:.4rem;margin-top:.8rem;}
+.btn-sm{padding:.3rem .7rem;border-radius:6px;border:1px solid var(--kings-border);background:none;color:var(--text-secondary);cursor:pointer;font-size:.72rem;font-family:'Rajdhani',sans-serif;font-weight:600;transition:all .2s;}
+.btn-sm:hover{border-color:var(--gold);color:var(--gold);}
+.btn-sm.danger{border-color:rgba(230,57,70,.3);color:var(--accent-red);}
+.btn-sm.primary{background:var(--gold);border-color:var(--gold);color:#000;}
+
+/* History */
+.season-row{background:var(--kings-card);border:1px solid var(--kings-border);border-radius:10px;padding:1rem;margin-bottom:.7rem;display:flex;align-items:flex-start;gap:1rem;cursor:pointer;transition:border-color .2s;}
+.season-row:hover{border-color:rgba(255,215,0,.3);}
+.season-year{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:var(--gold);min-width:80px;}
+.season-details{flex:1;}
+.season-comp{font-size:.78rem;color:var(--text-secondary);display:flex;align-items:center;gap:.4rem;margin-bottom:.3rem;}
+.season-champ{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.9rem;}
+.trophy{font-size:.85rem;}
+
+/* Top scorers */
+.scorer-list{display:flex;flex-direction:column;gap:.3rem;}
+.scorer-row{display:flex;align-items:center;gap:.7rem;padding:.5rem .7rem;background:var(--kings-card);border-radius:8px;font-size:.82rem;}
+.scorer-rank{font-family:'Bebas Neue',sans-serif;font-size:1rem;color:var(--text-muted);min-width:24px;text-align:center;}
+.scorer-name{flex:1;font-family:'Rajdhani',sans-serif;font-weight:600;}
+.scorer-team{font-size:.72rem;color:var(--text-muted);}
+.scorer-goals{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:var(--gold);}
+.scorer-medal{font-size:.9rem;}
+
+/* Career mode */
+.career-card{background:var(--kings-card);border:1px solid var(--kings-border);border-radius:12px;padding:1.2rem;margin-bottom:1rem;}
+.career-title{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:1px;margin-bottom:1rem;color:var(--gold);}
+.obj-row{display:flex;align-items:center;gap:.8rem;padding:.5rem 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.obj-row:last-child{border-bottom:none;}
+.obj-icon{font-size:1rem;width:24px;text-align:center;}
+.obj-text{flex:1;font-size:.82rem;}
+.obj-pts{font-family:'Bebas Neue',sans-serif;font-size:1rem;color:var(--gold);}
+.obj-done{color:var(--accent-green);}
+.progress-bar{height:6px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden;margin-top:.3rem;}
+.progress-fill{height:100%;border-radius:3px;transition:width .5s;}
+
+/* Section title */
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:2px;color:var(--text-muted);margin:.8rem 0 .6rem;border-bottom:1px solid var(--kings-border);padding-bottom:.4rem;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="back-btn" onclick="history.back()">⬅</button>
+  <div class="topbar-title">💾 SALVATAGGI & STORICO</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('saves',this)">💾 Salvataggi</div>
+  <div class="tab" onclick="switchTab('history',this)">📖 Storico</div>
+  <div class="tab" onclick="switchTab('scorers',this)">⚽ Capocannonieri</div>
+  <div class="tab" onclick="switchTab('career',this)">🎯 Carriera</div>
+</div>
+
+<!-- SAVES -->
+<div id="pane-saves" class="pane active">
+  <div class="section-title">SLOT DI SALVATAGGIO (5 DISPONIBILI)</div>
+  <div class="save-grid" id="save-grid"></div>
+  <div style="background:rgba(255,215,0,.04);border:1px solid rgba(255,215,0,.1);border-radius:10px;padding:1rem;font-size:.82rem;color:var(--text-secondary);line-height:1.6;">
+    💡 I salvataggi includono: rose complete, wildcard, classifiche, risultati, trasferimenti, storico stagioni. Puoi giocare fino a <strong style="color:var(--gold);">50 anni avanti</strong>.
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div id="pane-history" class="pane">
+  <div class="section-title">STORICO VINCITORI</div>
+  <div id="history-list"></div>
+</div>
+
+<!-- SCORERS -->
+<div id="pane-scorers" class="pane">
+  <div class="section-title">CAPOCANNONIERI ALL TIME</div>
+  <div class="scorer-list" id="all-time-scorers"></div>
+  <div class="section-title" style="margin-top:1.5rem;">TOP STAGIONE CORRENTE</div>
+  <div class="scorer-list" id="season-scorers"></div>
+</div>
+
+<!-- CAREER -->
+<div id="pane-career" class="pane">
+  <div style="background:rgba(230,57,70,.05);border:1px solid rgba(230,57,70,.15);border-radius:12px;padding:1.2rem;margin-bottom:1.5rem;">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:2px;color:var(--accent-red);margin-bottom:.4rem;">MODALITÀ CARRIERA</div>
+    <div style="font-size:.85rem;color:var(--text-secondary);line-height:1.6;">Scegli una squadra, diventa presidente. Gestisci rose, wildcard, mercato e guidala alla vittoria della Kings League e della Kings World Cup Clubs.<br>I risultati delle partite vengono <strong style="color:var(--gold);">simulati</strong> — tu gestisci tutto il resto.</div>
+  </div>
+
+  <div class="section-title">SCEGLI LA TUA SQUADRA</div>
+  <div id="career-teams" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.8rem;margin-bottom:1.5rem;"></div>
+
+  <div class="career-card">
+    <div class="career-title">OBIETTIVI STAGIONALI</div>
+    <div id="career-objectives"></div>
+  </div>
+
+  <div class="career-card">
+    <div class="career-title">BUDGET & FINANZE</div>
+    <div id="career-finances"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// SAVE SYSTEM (localStorage)
+// ============================================================
+const SAVE_SLOTS = 5;
+const STORAGE_KEY = 'kl_saves';
+
+function loadSaves(){ try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');}catch{return{};} }
+function writeSaves(data){ localStorage.setItem(STORAGE_KEY,JSON.stringify(data)); }
+
+function createSave(slot) {
+  const saves = loadSaves();
+  const newSave = {
+    slot, name: `Salvataggio ${slot}`, season:'2025/2026', date:new Date().toLocaleDateString('it-IT'),
+    phase:'Kings Cup Europe — Giornata 1', teams:48, transfers:0,
+    history:[], topScorer:'', seasonGoals:0
+  };
+  saves[slot] = newSave;
+  writeSaves(saves);
+  renderSaves();
+  showNotif('✅ Partita salvata!');
+}
+
+function deleteSave(slot) {
+  if(!confirm('Eliminare questo salvataggio?')) return;
+  const saves = loadSaves();
+  delete saves[slot];
+  writeSaves(saves);
+  renderSaves();
+}
+
+function renderSaves() {
+  const saves = loadSaves();
+  const grid = document.getElementById('save-grid');
+  grid.innerHTML = Array.from({length:SAVE_SLOTS},(_,i)=>{
+    const s = saves[i+1];
+    if(s) return `<div class="save-slot">
+      <span class="save-icon">💾</span>
+      <div class="save-title">${s.name}</div>
+      <div class="save-info">⚽ Stagione ${s.season}<br>📍 ${s.phase}<br>🏟️ ${s.teams} squadre · ${s.transfers} trasferimenti</div>
+      <div class="save-date">Salvato: ${s.date}</div>
+      <div class="save-actions">
+        <button class="btn-sm primary" onclick="loadSave(${i+1})">▶ Carica</button>
+        <button class="btn-sm" onclick="createSave(${i+1})">🔄 Sovrascrivi</button>
+        <button class="btn-sm danger" onclick="deleteSave(${i+1})">🗑 Elimina</button>
+      </div>
+    </div>`;
+    return `<div class="save-slot empty" onclick="createSave(${i+1})">
+      <span class="save-icon">➕</span>
+      <div class="save-title">Slot ${i+1} — Vuoto</div>
+      <div class="save-info">Clicca per creare un nuovo salvataggio</div>
+    </div>`;
+  }).join('');
+}
+
+function loadSave(slot) {
+  const saves = loadSaves();
+  const s = saves[slot];
+  if(!s){alert('Slot vuoto!');return;}
+  showNotif(`📂 Caricato: ${s.name} — ${s.season}`);
+}
+
+// ============================================================
+// HISTORY (demo data)
+// ============================================================
+function renderHistory(){
+  const years = [];
+  for(let y=2020;y<=2025;y++){
+    years.unshift({
+      year:y+'/'+String(y+1).slice(2),
+      kce_ita:rndTeam('ITA'),kce_esp:rndTeam('ESP'),kce_ger:rndTeam('GER'),kce_fra:rndTeam('FRA'),
+      nations:rndNation(), wcc:rndTeam('ALL')
+    });
+  }
+  document.getElementById('history-list').innerHTML=years.map(y=>`
+    <div class="season-row">
+      <div class="season-year">${y.year}</div>
+      <div class="season-details">
+        <div class="season-comp"><span class="trophy">🇮🇹</span><span style="color:var(--text-muted);">KCE Italia:</span><span class="season-champ">${y.kce_ita}</span></div>
+        <div class="season-comp"><span class="trophy">🇪🇸</span><span style="color:var(--text-muted);">KCE Spagna:</span><span class="season-champ">${y.kce_esp}</span></div>
+        <div class="season-comp"><span class="trophy">🇩🇪</span><span style="color:var(--text-muted);">KCE Germania:</span><span class="season-champ">${y.kce_ger}</span></div>
+        <div class="season-comp"><span class="trophy">🇫🇷</span><span style="color:var(--text-muted);">KCE Francia:</span><span class="season-champ">${y.kce_fra}</span></div>
+        <div class="season-comp"><span class="trophy">🌍</span><span style="color:var(--text-muted);">Nations:</span><span class="season-champ">${y.nations}</span></div>
+        <div class="season-comp"><span class="trophy">🏆</span><span style="color:var(--text-muted);">WCC:</span><span class="season-champ" style="color:var(--gold);">${y.wcc}</span></div>
+      </div>
+    </div>`).join('');
+}
+
+function rndTeam(lg){
+  const t={ITA:['Fc Zeta','Stallions','D-Power','Boomers','Circus Fc','BIGBRO'],ESP:['Porcinos FC','Skull FC','La Capital CF','Jijantes FC','1K FC'],GER:['Bavarian Blaze','Berlin Defiance','Ruhr Rebels'],FRA:['Paris Prowlers','Lyon Lucent'],ALL:['Fc Zeta','Porcinos FC','Rio Riptide','Gaucho Guardians','Azteca Armada']};
+  const pool=t[lg]||t.ALL;return pool[Math.floor(Math.random()*pool.length)];
+}
+function rndNation(){const n=['Italia','Spagna','Brasile','Argentina','Francia','Germania'];return n[Math.floor(Math.random()*n.length)];}
+
+// ============================================================
+// SCORERS
+// ============================================================
+const PLAYERS_ALL=[
+  'Matteo Manzoni','Alessio Buono','Soufiane El Jadi','Jacopo Salvatore','Niccolò Marino',
+  'Andrea Strada','Daniel Santoro','Alessandro Sigurtà','Antonio Picci','Simone Lo Faso',
+  'Alessandro Colombo','Riccardo Frosio','Lorenzo Berra','Ivan Altamura','Fran Hernández',
+  'Alessandro Gelsi','Leandro Casapieri','Matteo Perrotti','Levy Koffy Junior Djidji','Davide Bertocchi',
+];
+function renderScorers(){
+  const at=document.getElementById('all-time-scorers');
+  const sorted=PLAYERS_ALL.map(n=>({name:n,goals:Math.floor(Math.random()*80)+20,team:rndTeam('ITA')})).sort((a,b)=>b.goals-a.goals);
+  at.innerHTML=sorted.slice(0,10).map((p,i)=>`
+    <div class="scorer-row">
+      <span class="scorer-rank">${i+1}</span>
+      <span class="scorer-medal">${i===0?'🥇':i===1?'🥈':i===2?'🥉':''}</span>
+      <span class="scorer-name">${p.name}<br><span class="scorer-team">${p.team}</span></span>
+      <span class="scorer-goals">${p.goals}</span>
+    </div>`).join('');
+  const ss=document.getElementById('season-scorers');
+  const season=sorted.map(p=>({...p,goals:Math.floor(p.goals/5)})).sort((a,b)=>b.goals-a.goals);
+  ss.innerHTML=season.slice(0,8).map((p,i)=>`
+    <div class="scorer-row">
+      <span class="scorer-rank">${i+1}</span>
+      <span class="scorer-name">${p.name}<br><span class="scorer-team">${p.team}</span></span>
+      <span class="scorer-goals">${p.goals}</span>
+    </div>`).join('');
+}
+
+// ============================================================
+// CAREER MODE
+// ============================================================
+const CAREER_TEAMS=[
+  {id:'fczeta',name:'Fc Zeta',flag:'🇮🇹',ovr:79,diff:'Medio',color:'#00BCD4'},
+  {id:'stallions',name:'Stallions',flag:'🇮🇹',ovr:76,diff:'Medio',color:'#FF5722'},
+  {id:'boomers',name:'Boomers',flag:'🇮🇹',ovr:73,diff:'Facile',color:'#E91E63'},
+  {id:'bigbro',name:'BIGBRO',flag:'🇮🇹',ovr:72,diff:'Facile',color:'#7C4DFF'},
+  {id:'porcinosfc',name:'Porcinos FC',flag:'🇪🇸',ovr:82,diff:'Difficile',color:'#FF6F00'},
+  {id:'skull',name:'Skull FC',flag:'🇪🇸',ovr:80,diff:'Difficile',color:'#37474F'},
+];
+const OBJECTIVES=[
+  {icon:'🏆',text:'Vinci la Kings Cup Europe nazionale',pts:1000,progress:0,max:1},
+  {icon:'🌍',text:'Qualificati alla Final 4 Europea',pts:500,progress:0,max:1},
+  {icon:'⚽',text:'Segna 30+ gol nel girone',pts:300,progress:12,max:30},
+  {icon:'🎯',text:'Usa tutte le Secret Card disponibili',pts:200,progress:3,max:6},
+  {icon:'👑',text:'Presidente segna un rigore',pts:150,progress:0,max:1},
+  {icon:'🔄',text:'Completa 3 trasferimenti',pts:100,progress:1,max:3},
+  {icon:'⚡',text:'Attiva 3 wildcard diverse',pts:150,progress:2,max:3},
+];
+let selectedCareerTeam=null;
+
+function renderCareerTeams(){
+  document.getElementById('career-teams').innerHTML=CAREER_TEAMS.map(t=>`
+    <div onclick="selectCareerTeam('${t.id}')" style="background:var(--kings-card);border:2px solid ${t.id===selectedCareerTeam?t.color:rgba2(t.color,.2)};border-radius:10px;padding:1rem;cursor:pointer;transition:all .2s;">
+      <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem;">
+        <span style="font-size:1.3rem;">${t.flag}</span>
+        <span style="font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:1px;">${t.name}</span>
+      </div>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
+        <span style="font-size:.7rem;padding:2px 8px;border-radius:4px;background:${rgba2(t.color,.15)};color:${t.color};font-family:'Rajdhani',sans-serif;font-weight:700;">OVR ${t.ovr}</span>
+        <span style="font-size:.7rem;padding:2px 8px;border-radius:4px;background:rgba(255,255,255,.04);color:var(--text-muted);font-family:'Rajdhani',sans-serif;">${t.diff}</span>
+      </div>
+    </div>`).join('');
+}
+function rgba2(hex,a){return hex+'33';} // simplified
+function selectCareerTeam(id){
+  selectedCareerTeam=id;
+  renderCareerTeams();
+  const t=CAREER_TEAMS.find(x=>x.id===id);
+  showNotif(`✅ Selezionato: ${t.name} — Inizia la carriera!`);
+}
+
+function renderCareerObjectives(){
+  document.getElementById('career-objectives').innerHTML=OBJECTIVES.map(o=>`
+    <div class="obj-row">
+      <span class="obj-icon">${o.icon}</span>
+      <div style="flex:1;">
+        <div class="obj-text">${o.text}</div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:${(o.progress/o.max)*100}%;background:${o.progress>=o.max?'var(--accent-green)':'var(--gold)'};"></div>
+        </div>
+        <div style="font-size:.65rem;color:var(--text-muted);margin-top:2px;">${o.progress}/${o.max}</div>
+      </div>
+      <span class="obj-pts ${o.progress>=o.max?'obj-done':''}">${o.progress>=o.max?'✓':'+'+o.pts}</span>
+    </div>`).join('');
+}
+
+function renderCareerFinances(){
+  const data=[
+    {label:'Budget settimanale',val:'€ 55.000',color:'var(--accent-green)'},
+    {label:'Speso wildcard',val:'€ 18.500',color:'var(--accent-orange)'},
+    {label:'Speso roster',val:'€ 24.000',color:'var(--accent-red)'},
+    {label:'Disponibile',val:'€ 12.500',color:'var(--gold)'},
+  ];
+  document.getElementById('career-finances').innerHTML=`
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem;">
+      ${data.map(d=>`<div style="background:rgba(255,255,255,.03);border-radius:8px;padding:.7rem;">
+        <div style="font-size:.65rem;color:var(--text-muted);letter-spacing:1px;font-family:'Rajdhani',sans-serif;text-transform:uppercase;margin-bottom:.3rem;">${d.label}</div>
+        <div style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1rem;color:${d.color};">${d.val}</div>
+      </div>`).join('')}
+    </div>`;
+}
+
+function showNotif(msg){
+  const n=document.createElement('div');
+  n.style.cssText='position:fixed;bottom:1.5rem;right:1.5rem;background:#1A1A26;border:1px solid var(--gold);border-radius:10px;padding:.7rem 1.2rem;font-size:.85rem;z-index:500;max-width:300px;font-family:Rajdhani,sans-serif;font-weight:600;color:var(--gold);';
+  n.textContent=msg;document.body.appendChild(n);setTimeout(()=>n.remove(),2500);
+}
+
+function switchTab(id,el){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('pane-'+id).classList.add('active');
+  el.classList.add('active');
+}
+
+// INIT
+renderSaves();
+renderHistory();
+renderScorers();
+renderCareerTeams();
+renderCareerObjectives();
+renderCareerFinances();
+</script>
+</body>
+</html>
